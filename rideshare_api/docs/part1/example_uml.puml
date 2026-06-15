@@ -1,0 +1,395 @@
+@startuml
+skinparam classAttributeIconSize 0
+class Verdict{
+- supporting : long
+- opposing : long
++ Verdict(supporting : long, opposing : long)
++ getSupporting() : long
++ getOpposing() : long
+}
+class Error{
+- status : int
+- message : String
+- reason : String
++ Error(status : int, message : String, reason : String)
++ getStatus() : int
++ setStatus(status : int) : void
++ getMessage() : String
++ setMessage(message : String) : void
++ getReason() : String
++ setReason(reason : String) : void
++ {static} builder() : ErrorBuilder
+}
+class LogoutResource{
+- mapper : ObjectMapper
+- jwtTokenService : TokenService
++ doPost(req : HttpServletRequest, resp : HttpServletResponse) : void
++ init() : void
+}
+LogoutResource --|> HttpServlet
+class ErrorHandler{
+- handler : RequestHandler
++ ErrorHandler(handler : RequestHandler)
++ handle() : ResponseEntity
+{static} of(handler : RequestHandler) : ErrorHandler
+}
+ErrorHandler ..|> RequestHandler
+class ResponseEntity{
+- status : int
+- body : Object
++ ResponseEntity(status : int, body : Object)
++ getStatus() : int
++ getBody() : Optional<Object>
++ {static} of(status : int, body : Object) : ResponseEntity
++ {static} ok(body : Object) : ResponseEntity
+}
+class VotesResource{
+- voteService : VoteService
+- mapper : ObjectMapper
+# doPost(req : HttpServletRequest, resp : HttpServletResponse) : void
++ init() : void
+}
+VotesResource --|> HttpServlet
+class ManageVotesResource{
+- voteService : VoteService
+- mapper : ObjectMapper
+# doGet(req : HttpServletRequest, resp : HttpServletResponse) : void
+- validateNumberParameter(req : HttpServletRequest, parameterName : String, defaultValue : long) : long
++ init() : void
+}
+ManageVotesResource --|> HttpServlet
+class ForbiddenException{
++ ForbiddenException()
+}
+ForbiddenException --|> RuntimeException
+class NotFoundException{
++ NotFoundException(type : String, id : String)
++ NotFoundException(type : String, id : String, cause : Throwable)
+}
+NotFoundException --|> RuntimeException
+class TokenResource{
++ {static} PATH_AUTH_TOKEN : String
+- {static} COOKIE_NAME_REFRESH_TOKEN : String
+- mapper : ObjectMapper
+- jwtTokenService : TokenService
+- userDetailsService : UserDetailsService
+- passwordEncoder : PasswordEncoder
+- secureCookies : boolean
+- domain : String
+- cookieTimeToLiveSeconds : int
++ doPost(req : HttpServletRequest, resp : HttpServletResponse) : void
++ doPut(req : HttpServletRequest, resp : HttpServletResponse) : void
+- tokenResponse(accessToken : String) : ResponseEntity
+- refreshCookie(refreshToken : String, contextPath : String) : Cookie
+- getRefreshCookie(req : HttpServletRequest) : String
++ init() : void
+}
+TokenResource --|> HttpServlet
+class VoteService{
+- {static} EMAIL_PATTERN : Pattern
+- repository : VoteRepository
++ VoteService(repository : VoteRepository)
++ submit(request : NewVoteRequest) : Vote
++ calculateVerdict() : Verdict
++ getAllVotes(offset : long, limit : long) : List<Vote>
++ getVoteById(id : String) : Optional<Vote>
++ updateVote(id : String, request : UpdateVoteRequest) : Vote
+- isEmailValid(email : String) : boolean
+}
+class NewVoteRequest{
+- name : String
+- email : String
+- supporting : boolean
++ getName() : String
++ setName(name : String) : void
++ getEmail() : String
++ setEmail(email : String) : void
++ isSupporting() : boolean
++ setSupporting(supporting : boolean) : void
+}
+class UpdateVoteRequest{
+- name : String
+- email : String
+- supporting : boolean
+- status : Vote.Status
++ getName() : String
++ setName(name : String) : void
++ getEmail() : String
++ setEmail(email : String) : void
++ isSupporting() : boolean
++ setSupporting(supporting : boolean) : void
++ getStatus() : Vote.Status
++ setStatus(valid : Vote.Status) : void
+}
+class ValidationException{
++ ValidationException(message : String)
++ ValidationException(message : String, cause : Throwable)
+}
+ValidationException --|> RuntimeException
+class RefreshRequest{
+- accessToken : String
++ getAccessToken() : String
++ setAccessToken(accessToken : String) : void
+}
+class Token{
+- accessToken : String
+- type : String
++ getAccessToken() : String
++ setAccessToken(accessToken : String) : void
++ getType() : String
++ setType(type : String) : void
+}
+class PostgresVoteRepository{
+- connectionProvider : ConnectionProvider
++ PostgresVoteRepository(connectionProvider : ConnectionProvider)
++ save(vote : Vote) : Vote
+- insert(vote : Vote) : Vote
+- update(vote : Vote) : Vote
++ get(id : String) : Optional<Vote>
++ getValid() : List<Vote>
++ getAll(offset : long, limit : long) : List<Vote>
+- map(resultSet : ResultSet) : Vote
+}
+PostgresVoteRepository ..|> VoteRepository
+class LoginRequest{
+- username : String
+- password : String
++ getUsername() : String
++ setUsername(username : String) : void
++ getPassword() : String
++ setPassword(password : String) : void
+}
+class WebSecurityConfig{
+- {static} PROTECTED_URLS : RequestMatcher
+- {static} PROPERTY_ADMIN_USERNAME : String
+- {static} PROPERTY_ADMIN_PASSWORD : String
+- {static} PROPERTY_CORS_ORIGINS_UI : String
+- jwtTokenService : TokenService
+- servletContext : ServletContext
++ userDetailsService(passwordEncoder : PasswordEncoder) : UserDetailsService
+unauthorizedEntryPoint() : AuthenticationEntryPoint
+authenticationManager(http : HttpSecurity, userDetailsService : UserDetailsService, authenticationProvider : TokenAuthenticationProvider) : AuthenticationManager
++ securityFilterChain(http : HttpSecurity, authenticationManager : AuthenticationManager, tokenAuthenticationFilter : TokenAuthenticationFilter, authenticationEntryPoint : AuthenticationEntryPoint) : SecurityFilterChain
++ tokenAuthenticationProvider(userDetailsService : UserDetailsService) : TokenAuthenticationProvider
++ corsConfigurationSource() : CorsConfigurationSource
+successHandler() : SimpleUrlAuthenticationSuccessHandler
++ tokenAuthenticationFilter(authenticationManager : AuthenticationManager, simpleUrlAuthenticationSuccessHandler : SimpleUrlAuthenticationSuccessHandler) : TokenAuthenticationFilter
+- adminUser(passwordEncoder : PasswordEncoder) : UserDetails
+- nonAdminUser(passwordEncoder : PasswordEncoder) : UserDetails
++ passwordEncoder() : PasswordEncoder
++ setServletContext(servletContext : ServletContext) : void
+}
+WebSecurityConfig ..|> ServletContextAware
+class VoteContextListener{
+{static} VOTE_SERVICE : String
+{static} MAPPER : String
++ {static} TOKEN_SERVICE : String
++ {static} USER_DETAILS_SERVICE : String
++ {static} PASSWORD_ENCODER : String
++ {static} DOMAIN : String
++ {static} COOKIE_TIME_TO_LIVE_SECONDS : String
++ {static} SECURE_COOKIES : String
+- {static} PROPERTY_JDBC_URI : String
+- {static} PROPERTY_JDBC_USERNAME : String
+- {static} PROPERTY_JDBC_PASSWORD : String
+- {static} PROPERTY_JWT_SECRET : String
+- {static} PROPERTY_JWT_TIME_TO_LIVE_SECONDS : String
+- {static} PROPERTY_JWT_ISSUER : String
+- {static} PROPERTY_COOKIES_TIME_TO_LIVE_SECONDS : String
+- {static} PROPERTY_COOKIES_DOMAIN : String
+- {static} PROPERTY_COOKIES_SECURE : String
++ contextInitialized(sce : ServletContextEvent) : void
++ contextDestroyed(sce : ServletContextEvent) : void
+}
+VoteContextListener ..|> ServletContextListener
+class VerdictResource{
+- voteService : VoteService
+- mapper : ObjectMapper
+# doGet(req : HttpServletRequest, resp : HttpServletResponse) : void
++ init() : void
+}
+VerdictResource --|> HttpServlet
+class ManageVoteResource{
+- {static} VOTE_ID_PATTERN : Pattern
+- voteService : VoteService
+- mapper : ObjectMapper
+# doPut(req : HttpServletRequest, resp : HttpServletResponse) : void
+- getVoteId(path : String) : Optional<String>
++ init() : void
+}
+ManageVoteResource --|> HttpServlet
+class TokenAuthenticationFilter{
++ {static} TOKEN_TYPE_BEARER : String
+- {static} HEADER_AUTHORIZATION : String
+- {static} PATTERN_TOKEN : Pattern
+- jwtTokenService : TokenService
+# TokenAuthenticationFilter(authenticationRequired : RequestMatcher, jwtTokenService : TokenService)
++ attemptAuthentication(request : HttpServletRequest, response : HttpServletResponse) : Authentication
+# successfulAuthentication(request : HttpServletRequest, response : HttpServletResponse, chain : FilterChain, authResult : Authentication) : void
+}
+TokenAuthenticationFilter --|> AbstractAuthenticationProcessingFilter
+class RefreshToken{
+- id : String
+- tokenId : String
+- username : String
++ getId() : String
++ setId(id : String) : void
++ getTokenId() : String
++ setTokenId(tokenId : String) : void
++ getUsername() : String
++ setUsername(username : String) : void
+}
+class TokenAuthenticationProvider{
+- userDetailsService : UserDetailsService
++ TokenAuthenticationProvider(userDetailsService : UserDetailsService)
+# additionalAuthenticationChecks(userDetails : UserDetails, authentication : UsernamePasswordAuthenticationToken) : void
+# retrieveUser(username : String, authentication : UsernamePasswordAuthenticationToken) : UserDetails
+}
+TokenAuthenticationProvider --|> AbstractUserDetailsAuthenticationProvider
+class ErrorBuilder{
+- status : int
+- message : String
+- reason : String
++ status(status : int) : ErrorBuilder
++ message(message : String) : ErrorBuilder
++ reason(reason : String) : ErrorBuilder
++ build() : Error
+}
+class MarshallingRequestHandler{
+- handler : RequestHandler
+- mapper : ObjectMapper
+- resp : HttpServletResponse
++ MarshallingRequestHandler(mapper : ObjectMapper, resp : HttpServletResponse, handler : RequestHandler)
++ handle() : ResponseEntity
+{static} of(mapper : ObjectMapper, resp : HttpServletResponse, handler : RequestHandler) : MarshallingRequestHandler
+}
+MarshallingRequestHandler ..|> RequestHandler
+class ConnectionProvider{
+- {static} MAX_CONNECTIONS : int
+- {static} ACQUIRE_CONNECTION_TIMEOUT : Duration
+- url : String
+- username : String
+- password : String
+- connectionPool : BlockingDeque<Connection>
++ ConnectionProvider(url : String, username : String, password : String)
++ init() : void
+nextConnection() : Connection
+releaseConnection(connection : Connection) : void
+- connect() : Connection
+}
+class JwtTokenServiceImpl{
+- {static} CLAIM_AUTHORITIES : String
+- {static} CLAIM_USERNAME : String
+- secret : String
+- key : SecretKey
+- timeToLiveSeconds : int
+- issuer : String
+- repository : RefreshTokenRepository
++ JwtTokenServiceImpl(secret : String, timeToLiveSeconds : int, issuer : String, repository : RefreshTokenRepository)
++ readToken(accessToken : String) : UsernamePasswordAuthenticationToken
++ createToken(user : UserDetails) : Token
++ refresh(accessToken : String, refreshTokenId : String) : Token
++ logout(username : String) : void
+- getAuthorities(claims : Claims) : Collection<? extends GrantedAuthority>
+- getUsername(claims : Claims) : String
+- generateToken(username : String, authorities : Collection<? extends GrantedAuthority>) : Token
+- parse(token : String) : Jws<Claims>
+- parseExpired(token : String) : Claims
+- getKey() : SecretKey
+}
+JwtTokenServiceImpl ..|> TokenService
+class LogoutRequest{
+- username : String
++ getUsername() : String
++ setUsername(username : String) : void
+}
+class PostgresRefreshTokenRepository{
+- connectionProvider : ConnectionProvider
++ PostgresRefreshTokenRepository(connectionProvider : ConnectionProvider)
++ get(id : String) : Optional<RefreshToken>
++ save(token : RefreshToken) : void
++ deleteAllForUsername(username : String) : void
++ delete(id : String) : void
+}
+PostgresRefreshTokenRepository ..|> RefreshTokenRepository
+class Token{
+- accessToken : String
+- refreshTokenId : String
++ getAccessToken() : String
++ setAccessToken(accessToken : String) : void
++ getRefreshTokenId() : String
++ setRefreshTokenId(refreshTokenId : String) : void
+}
+class Vote{
+- id : String
+- name : String
+- email : String
+- supporting : boolean
+- status : Status
+- created : OffsetDateTime
+- _new : boolean
++ getId() : String
++ setId(id : String) : void
++ getName() : String
++ setName(name : String) : void
++ getEmail() : String
++ setEmail(email : String) : void
++ isSupporting() : boolean
++ setSupporting(supporting : boolean) : void
++ getStatus() : Status
++ setStatus(status : Status) : void
++ getCreated() : OffsetDateTime
++ setCreated(created : OffsetDateTime) : void
++ isNew() : boolean
++ setNew(_new : boolean) : void
+}
+class SecurityWebApplicationInitializer{
++ SecurityWebApplicationInitializer()
+}
+SecurityWebApplicationInitializer --|> AbstractSecurityWebApplicationInitializer
+LogoutResource--"- jwtTokenService" TokenService
+ErrorHandler--"- handler" RequestHandler
+VotesResource--"- voteService" VoteService
+ManageVotesResource--"- voteService" VoteService
+TokenResource--"- jwtTokenService" TokenService
+VoteService--"- repository" VoteRepository
+PostgresVoteRepository--"- connectionProvider" ConnectionProvider
+WebSecurityConfig--"- jwtTokenService" TokenService
+VerdictResource--"- voteService" VoteService
+ManageVoteResource--"- voteService" VoteService
+TokenAuthenticationFilter--"- jwtTokenService" TokenService
+MarshallingRequestHandler--"- handler" RequestHandler
+JwtTokenServiceImpl--"- repository" RefreshTokenRepository
+PostgresRefreshTokenRepository--"- connectionProvider" ConnectionProvider
+Vote--"- status" Status
+interface VoteRepository{
+save(vote : Vote) : Vote
+get(id : String) : Optional<Vote>
+getValid() : List<Vote>
+getAll(offset : long, limit : long) : List<Vote>
+}
+interface TokenService{
+readToken(accessToken : String) : UsernamePasswordAuthenticationToken
+createToken(user : UserDetails) : Token
+refresh(accessToken : String, refreshTokenId : String) : Token
+logout(username : String) : void
+}
+interface RefreshTokenRepository{
+get(id : String) : Optional<RefreshToken>
+save(token : RefreshToken) : void
+deleteAllForUsername(username : String) : void
+delete(id : String) : void
+}
+interface RequestHandler{
+handle() : ResponseEntity
+}
+enum Role{
+ADMIN
+USER
+}
+enum Status{
+UNVERIFIED
+ACCEPTED
+REJECTED
+}
+@enduml

@@ -1,0 +1,490 @@
+/* Base */
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, Arial, Helvetica, sans-serif;
+  background: #f6f7fb;
+  color: #111827;
+}
+
+.app-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+  max-width: 960px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+/* Card */
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+}
+
+h1, h2 { margin: 0 0 10px; }
+
+/* Form fields */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.field label {
+  width: 120px;
+  color: #6b7280;
+  font-weight: 600;
+}
+.field input[type="text"], input[type="email"],input[type="password"], input[type="number"], select {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #111827;
+}
+.field input[type="text"]:focus,
+input[type="time"]:focus,
+input[type="number"]:focus,
+button:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+}
+
+/* Alerts */
+.alert {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+.alert.success {
+  background: #ecfdf5;
+  border-color: #34d399;
+  color: #065f46;
+}
+.alert.error {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #7f1d1d;
+}
+.alert.compact { margin-top: 6px; padding: 8px 10px; }
+
+/* Error text */
+.err {
+  display: block;
+  margin-top: 6px;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+/* Day sections */
+.days {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+.day-section {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  background: #fff;
+}
+.day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.day-title {
+  font-weight: 700;
+  color: #374151;
+}
+
+/* Window row */
+.window-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin: 8px 0;
+}
+.window-row .cell { display: flex; flex-direction: column; }
+input[type="time"] {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #111827;
+}
+input.invalid { border-color: #ef4444 !important; }
+
+/* Buttons */
+.actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px; }
+button {
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, .25);
+}
+button:hover { filter: brightness(1.05); }
+button[disabled] { opacity: .6; cursor: not-allowed; }
+
+.btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #111827;
+  font-weight: 600;
+  box-shadow: none;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+.btn.ghost { background: #fff; }
+.btn.danger {
+  border-color: #fecaca;
+  background: #fee2e2;
+  color: #991b1b;
+}
+.btn.danger:hover { filter: none; opacity: .95; }
+.btn.secondary {
+  background: #dbeafe;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+.btn.secondary:hover {
+  background: #bfdbfe;
+}
+.btn.success {
+  background: #dcfce7;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+.btn.success:hover {
+  background: #bbf7d0;
+}
+
+/* Header actions */
+.header-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* Utilities */
+.muted { color: #6b7280; }
+.small { font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .window-row {
+    grid-template-columns: 1fr;
+  }
+  .field label { width: 100px; }
+  .header-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+/* Ride cards */
+.rides-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.ride-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05);
+}
+
+.ride-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.ride-id {
+    font-weight: 700;
+    color: #374151;
+}
+
+.requested-time {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.ride-details {
+    margin-bottom: 16px;
+}
+
+.location-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.location {
+    display: flex;
+    gap: 8px;
+}
+
+.location-label {
+    font-weight: 600;
+    color: #6b7280;
+    min-width: 100px;
+}
+
+.location-address {
+    flex: 1;
+    color: #111827;
+}
+
+.ride-fare {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.fare-label {
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.fare-amount {
+    font-weight: 700;
+    color: #059669;
+    font-size: 18px;
+}
+
+.ride-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.btn.primary {
+    background: #10b981;
+    border-color: #10b981;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+
+.btn.primary:hover {
+    filter: brightness(1.05);
+}
+
+.alert.info {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1e40af;
+}
+
+/* Confirmation section */
+.confirmation-section {
+    margin-top: 16px;
+}
+
+.confirmation-section h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #111827;
+}
+
+.fare-details {
+    background: #f9fafb;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.label {
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.value {
+    font-weight: 500;
+    color: #111827;
+}
+
+.fare-amount {
+    font-size: 20px;
+    font-weight: 700;
+    color: #059669;
+}
+
+/* Additional input styling for postcode */
+.field input[type="text"] {
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+/* Wallet page */
+.wallet-balance-section {
+    text-align: center;
+    padding: 24px 0;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.wallet-balance-section h2 {
+    margin-bottom: 16px;
+    color: #374151;
+}
+
+.balance-display {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 20px;
+    display: inline-block;
+}
+
+.balance-amount {
+    font-size: 32px;
+    font-weight: 800;
+    color: #059669;
+}
+
+.wallet-update-section {
+    margin-bottom: 24px;
+}
+
+.wallet-update-section h2 {
+    margin-bottom: 16px;
+    color: #374151;
+}
+
+.wallet-history-section h2 {
+    margin-bottom: 16px;
+    color: #374151;
+}
+
+/* Ride status styling */
+.ride-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    margin-top: 8px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.status-label {
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.status-value {
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.status-requested {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.status-accepted {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-enroute {
+    background: #ede9fe;
+    color: #5b21b6;
+}
+
+.status-completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Filter section */
+.filter-section {
+    margin: 16px 0;
+    padding: 16px 0;
+    border-top: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Rider info */
+.rider-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    margin-top: 8px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.rider-label {
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.rider-email {
+    font-weight: 500;
+    color: #111827;
+}

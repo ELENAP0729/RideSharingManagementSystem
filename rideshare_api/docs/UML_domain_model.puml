@@ -1,0 +1,63 @@
+@startuml
+
+
+
+
+abstract class User {
+name
+email
+password
+}
+
+
+class Rider {
+}
+
+
+class Driver {
+}
+
+
+class Ride {
+pickup
+destination
+fareEstimate
+requestedTime
+status
+}
+
+
+class Wallet {
+balance
+}
+
+
+class TimeBlock {
+startDay
+endDay
+startTime
+endTime
+}
+
+
+class Payment {
+amount
+paymentTime
+}
+
+
+User <|-- Rider
+User <|-- Driver
+
+
+User "1" *--> "1" Wallet : owns
+Driver "1" *--> "0..*" TimeBlock : has
+
+
+Rider "1" -- "0..*" Ride : requests
+Driver "0..1" -- "0..*" Ride : accepts
+Ride "1" -- "0..1" Payment : generates
+
+
+@enduml
+
